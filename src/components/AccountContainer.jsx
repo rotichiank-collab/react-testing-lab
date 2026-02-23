@@ -7,7 +7,7 @@ import Sort from "./Sort";
 function AccountContainer() {
   const [transactions,setTransactions] = useState([])
   const [search,setSearch] = useState("")
-  // console.log(search)
+  const [sortBy, setSortBy] = useState("")
 
   useEffect(()=>{
     fetch("http://localhost:6001/transactions")
@@ -27,20 +27,22 @@ function AccountContainer() {
     .then(data=>setTransactions([...transactions,data]))
   }
   
-  // Sort function here
-  function onSort(sortBy){
-    
+  function onSort(sortByValue){
+    setSortBy(sortByValue)
   }
 
-  // Filter using search here and pass new variable down
-  
+  let filteredTransactions = transactions.filter(t => t.description.toLowerCase().includes(search.toLowerCase()))
+
+  if(sortBy){
+    filteredTransactions = [...filteredTransactions].sort((a,b) => a[sortBy].localeCompare(b[sortBy]))
+  }
 
   return (
     <div>
       <Search setSearch={setSearch}/>
       <AddTransactionForm postTransaction={postTransaction}/>
       <Sort onSort={onSort}/>
-      <TransactionsList transactions={transactions} />
+      <TransactionsList transactions={filteredTransactions} />
     </div>
   );
 }
